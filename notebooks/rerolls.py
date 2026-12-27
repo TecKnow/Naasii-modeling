@@ -478,13 +478,13 @@ def _(
 @app.cell
 def _():
     mo.md(r"""
-    ## After that: Which patterns are still legal to score later in the game?
+    ### Naasii bridge
 
-    The notebook has now moved from one-roll pattern frequencies to full turn-level
-    decisions. The next step is not about making patterns, but about **whether the
-    player is still allowed to score them** after earlier turns have checked off some
-    sets or exhausted some run values. Only after that scoring model is in place does
-    it make sense to add Crow dice.
+    We have now moved from one-roll pattern frequencies to full turn-level decisions.
+    The next step is not about making patterns, but about **whether the player is
+    still allowed to score them** after earlier turns have crossed off some Set and
+    Run boxes. Once that scoring model is in place, the chapter after it adds the
+    Crow dice, which this chapter has left out.
     """)
     return
 

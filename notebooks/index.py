@@ -61,7 +61,7 @@ def _():
 @app.cell(hide_code=True)
 def _():
     mo.md(r"""
-    This notebook uses probability, simulation, and Python to study the dice game Naasii by Coyote and Crow games. We begin with one fair d12, move to several fair d12s, and then build toward the scoreable patterns and special rules that matter in the game itself.
+    This site uses probability, simulation, and Python to study the dice game Naasii by Coyote and Crow games. We begin with one fair d12, move to several fair d12s, and build up through sets, runs, wild 12s, the scorecard and the Crow dice. The last chapters work out the best way to play a whole turn and what each scorecard box is worth over a game.
     """)
     return
 
