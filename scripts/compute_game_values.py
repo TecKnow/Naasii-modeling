@@ -44,8 +44,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW_FILE = ROOT / "scripts" / "game_values_raw.json"
 MODULE_FILE = ROOT / "src" / "naasii" / "game_values.py"
 BOXES = [("set", face) for face in range(1, 12)] + [("run", face) for face in range(1, 12)]
-FIT_CARDS = 90
-CHECK_CARDS = 30
+FIT_CARDS = 120
+CHECK_CARDS = 40
 WORKERS = 4
 
 
@@ -88,6 +88,13 @@ def model_predict(model: dict | None, card: Scorecard) -> float:
 def sample_card(start: Scorecard, crossed: int, rng: np.random.Generator) -> Scorecard:
     """A plausible scorecard after ``crossed`` turns of ordinary play."""
     card = start
+    if rng.random() < 0.5:
+        # Half the sample crosses boxes purely at random, so that every box is
+        # open on some cards and crossed on others and its price can be measured.
+        boxes = open_boxes(start)
+        for pick in rng.choice(len(boxes), size=crossed, replace=False):
+            card = card.without(*boxes[int(pick)])
+        return card
     for _ in range(crossed):
         policy = make_chaser_policy(stop_at=int(rng.integers(3, 6)))
         result = play_turn(policy, rng, TurnValues(card))
