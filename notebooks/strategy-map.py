@@ -651,7 +651,7 @@ def _():
     sweep_end_ax.set_xlabel("What a Bust is worth (points)")
     sweep_end_ax.set_ylabel("Share of turns ending on each roll")
     sweep_end_ax.set_title("When the turn ends")
-    sweep_end_ax.legend(loc="lower left")
+    sweep_end_ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=4, frameon=False)
     sweep_fig.tight_layout()
     sweep_fig
     return
