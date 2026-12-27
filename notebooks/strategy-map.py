@@ -4,7 +4,6 @@
 #     "marimo[recommended]==0.26.1",
 #     "matplotlib==3.11.2",
 #     "numpy==2.5.5",
-#     "scipy==1.18.1",
 # ]
 # ///
 
@@ -36,7 +35,6 @@ with app.setup(hide_code=True):
 
     import matplotlib.pyplot as plt
     import numpy as np
-    import scipy
 
     from naasii.analysis import (
         decision_log,
