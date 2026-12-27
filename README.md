@@ -17,9 +17,11 @@ The project is a small website of linked [Marimo](https://marimo.io) notebooks. 
 | Path | What it holds |
 | --- | --- |
 | `notebooks/` | One notebook per page. `index.py` is the home page. |
-| `src/naasii/` | The shared Python package the notebooks import: dice, patterns, policies, and the site's chapter list and navigation (`site.py`). |
+| `src/naasii/` | The shared Python package the notebooks import: dice, patterns, policies, the full turn rules with Crow dice (`game.py`), the exact turn solver (`solver.py`), notebook summaries (`analysis.py`), precomputed results (`strategy_data.py`, `game_values.py`), and the site's chapter list and navigation (`site.py`). |
 | `tests/` | The pytest suite for the shared package. |
 | `scripts/build_site.py` | Builds the static site into `_site/`. |
+| `scripts/compute_strategy_data.py` | Recomputes the slower strategy summaries (about two minutes). |
+| `scripts/compute_game_values.py` | Recomputes the whole-game box prices and simulated games (about an hour on four cores). |
 | `.github/workflows/pages.yml` | Runs the tests and publishes the site to GitHub Pages. |
 
 ### Set up
@@ -58,6 +60,21 @@ Links between pages only resolve on the built site, not inside `marimo edit` or 
 python -m http.server --directory _site
 ```
 The build exports every notebook to a page that runs Python in the reader's browser, so the site needs no server. The pages download the Python runtime from the internet the first time they load.
+
+### Recompute the stored results
+Two chapters show results that are too slow to compute while a page loads, so they are stored in the package and only need recomputing if the rules engine or solver changes:
+```bash
+.venv/bin/python scripts/compute_strategy_data.py
+```
+```bash
+.venv/bin/python scripts/compute_game_values.py prices
+```
+```bash
+.venv/bin/python scripts/compute_game_values.py games
+```
+```bash
+.venv/bin/python scripts/compute_game_values.py cards
+```
 
 ### Publish
 The workflow in `.github/workflows/pages.yml` tests and builds on every pull request, and publishes on every push to `main`. The site goes live only after the work is merged to `main` and Pages is switched on once in the repository: **Settings → Pages → Source: GitHub Actions**.

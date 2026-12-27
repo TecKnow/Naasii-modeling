@@ -16,6 +16,7 @@ the prices to see how much they help.
 Usage:
     .venv/bin/python scripts/compute_game_values.py prices
     .venv/bin/python scripts/compute_game_values.py games
+    .venv/bin/python scripts/compute_game_values.py cards
 """
 
 import json
@@ -208,6 +209,38 @@ def play_game(job):
     return points, nizi, int(busts), int(no_scores)
 
 
+NAMED_CARDS = [
+    ("Fresh scorecard", range(1, 12), range(1, 12)),
+    ("No Set boxes left", [], range(1, 12)),
+    ("No Run boxes left", range(1, 12), []),
+    ("Only end Run boxes left (1, 2, 10, 11)", range(1, 12), [1, 2, 10, 11]),
+    ("Only middle Run boxes left (5, 6, 7)", range(1, 12), [5, 6, 7]),
+    ("Only the Run box for 6 left", range(1, 12), [6]),
+    ("Only the Run box for 1 left", range(1, 12), [1]),
+    ("Three Set boxes and no Run boxes left", [3, 6, 9], []),
+]
+
+
+def compute_named_cards() -> list[dict]:
+    """Worth of one turn (this turn only) on a handful of telling scorecards."""
+    rows = []
+    for name, sets, runs in NAMED_CARDS:
+        solution = solve_turn(TurnValues(Scorecard.from_open(sets, runs)), track_outcomes=True)
+        rows.append(
+            {
+                "name": name,
+                "open_sets": len(list(sets)),
+                "open_runs": len(list(runs)),
+                "value": solution.value,
+                "expected_points": solution.expected_points,
+                "bust": solution.outcomes["bust"],
+                "no_score": solution.outcomes["no_score"],
+            }
+        )
+        print(rows[-1], flush=True)
+    return rows
+
+
 def load_raw() -> dict:
     return json.loads(RAW_FILE.read_text()) if RAW_FILE.exists() else {}
 
@@ -226,6 +259,12 @@ def save(raw: dict) -> None:
 def main() -> None:
     command = sys.argv[1] if len(sys.argv) > 1 else "prices"
     raw = load_raw()
+    if command == "cards":
+        rows = compute_named_cards()
+        raw = load_raw()
+        raw["named_cards"] = rows
+        save(raw)
+        return
     with Pool(WORKERS) as pool:
         if command == "prices":
             raw["two_players"] = compute_prices(2, None, pool, seed=2024)
