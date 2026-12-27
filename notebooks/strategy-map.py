@@ -89,8 +89,9 @@ def _():
     With a fixed strategy, a turn is a **Markov chain**, as we saw: the dice move you
     from position to position and you have no decisions left to make. When you are
     still choosing the strategy, the same picture with a decision at every step is
-    called a **Markov decision process**. Your memory of Markov chains was right:
-    this is the tool for the job.
+    called a **Markov decision process**. The deep dive
+    [How does a strategy become a Markov chain?](markov-chains.html) builds both, in
+    full, for a pocket-sized version of the game.
 
     "Best" needs a yardstick. We use **expected value** again: the best strategy is
     the one whose average result, over a very large number of turns, is highest.

@@ -36,6 +36,9 @@ CHAPTERS = [
     Chapter("scorecard", "Which patterns can you still score?", "main"),
     Chapter("crow-dice", "What do the Crow dice do to a roll?", "main"),
     Chapter("strategy-map", "What is the best way to play a turn?", "main"),
+    Chapter(
+        "markov-chains", "How does a strategy become a Markov chain?", "deep-dive"
+    ),
     Chapter("whole-game", "What is a scorecard box worth over a whole game?", "main"),
 ]
 

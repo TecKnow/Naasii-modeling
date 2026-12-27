@@ -312,3 +312,103 @@ def stop_rate_table(records: list[dict], rules: TurnRules = STANDARD_RULES):
                 rate[i, j] = stopped[(roll, point)] / seen[(roll, point)]
                 count[i, j] = seen[(roll, point)]
     return rolls, points, rate, count
+
+
+def policy_chain(solution: TurnSolution) -> dict:
+    """The Markov chain you get by always making the best choice.
+
+    Every outcome of every roll is listed one at a time, so this is only
+    practical for small versions of the game. The result holds the state
+    labels, a group name for each state, and the transition matrix: entry
+    ``[i, j]`` is the chance of moving from state ``i`` to state ``j`` in one
+    step. Ending states (Bust, No score, Score) move only to themselves.
+    """
+    import itertools
+
+    from naasii.game import best_option, resolve_roll
+
+    rules, values = solution.rules, solution.values
+    faces = range(1, rules.sides + 1)
+    start = ("start",)
+    order: list[tuple] = [start]
+    seen = {start}
+    moves: dict[tuple, dict[tuple, float]] = {}
+    queue = [start]
+
+    def roll_from(locked: Dice, to_roll: int, roll: int) -> dict[tuple, float]:
+        crows = rules.black_dice(roll)
+        targets: dict[tuple, float] = {}
+        outcomes = list(itertools.product(faces, repeat=to_roll + crows))
+        for outcome in outcomes:
+            result = resolve_roll(locked, outcome[:to_roll], outcome[to_roll:], rules)
+            target = ("bust",) if result.busted else ("decide", roll, result.locked, result.rolled)
+            targets[target] = targets.get(target, 0.0) + 1.0 / len(outcomes)
+        return targets
+
+    while queue:
+        state = queue.pop(0)
+        if state[0] == "start":
+            targets = roll_from((), rules.initial_dice, 1)
+        elif state[0] == "decide":
+            _, roll, locked, rolled = state
+            action = solution.best_choice(roll, locked, rolled)[0]
+            if action == "stop":
+                option = best_option(sorted_dice(locked + rolled), values, rules)
+                targets = {("score", option[0].size) if option else ("no_score",): 1.0}
+            else:
+                left = list(rolled)
+                for die in action:
+                    left.remove(die)
+                targets = roll_from(
+                    sorted_dice(locked + tuple(action)), len(left) + rules.added_dice, roll + 1
+                )
+        else:
+            targets = {state: 1.0}
+        moves[state] = targets
+        for target in targets:
+            if target not in seen:
+                seen.add(target)
+                order.append(target)
+                queue.append(target)
+
+    def rank(state: tuple) -> tuple:
+        kinds = {"start": 0, "decide": 1, "bust": 2, "no_score": 3, "score": 4}
+        return (kinds[state[0]],) + tuple(state[1:])
+
+    order.sort(key=rank)
+    position = {state: index for index, state in enumerate(order)}
+    matrix = np.zeros((len(order), len(order)))
+    for state, targets in moves.items():
+        for target, chance in targets.items():
+            matrix[position[state], position[target]] += chance
+
+    def label(state: tuple) -> str:
+        if state[0] == "start":
+            return "Start"
+        if state[0] == "decide":
+            return f"Roll {state[1]}: locked {format_dice(state[2])}, rolled {format_dice(state[3])}"
+        if state[0] == "score":
+            return f"Score {state[1]}"
+        return "Bust" if state[0] == "bust" else "No score"
+
+    def group(state: tuple) -> str:
+        if state[0] == "decide":
+            return f"Deciding after roll {state[1]}"
+        return label(state)
+
+    worth = np.zeros(len(order))
+    for state, index in position.items():
+        if state[0] == "score":
+            worth[index] = state[1]
+        elif state[0] == "bust":
+            worth[index] = values.bust
+        elif state[0] == "no_score":
+            worth[index] = values.no_score
+    return {
+        "states": order,
+        "labels": [label(state) for state in order],
+        "groups": [group(state) for state in order],
+        "matrix": matrix,
+        "worth": worth,
+        "start": position[start],
+    }
