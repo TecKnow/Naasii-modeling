@@ -113,6 +113,11 @@ class TurnValues:
     set_prices: Mapping[int, float] = field(default_factory=dict)
     run_prices: Mapping[int, float] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        # Whole numbers are welcome as inputs but everything downstream is a float.
+        object.__setattr__(self, "bust", float(self.bust))
+        object.__setattr__(self, "no_score", float(self.no_score))
+
     def price(self, kind: str, box: int) -> float:
         prices = self.set_prices if kind == "set" else self.run_prices
         return float(prices.get(box, 0.0))

@@ -161,3 +161,11 @@ def test_losing_boxes_never_helps():
     full = solve_turn(TurnValues(Scorecard.fresh(rules)), rules).value
     fewer = solve_turn(TurnValues(Scorecard.from_open([1, 2], [3])), rules).value
     assert fewer <= full + 1e-12
+
+
+def test_whole_number_settings_behave_like_decimals():
+    rules = SMALL_RULES[0]
+    card = Scorecard.fresh(rules)
+    whole = solve_turn(TurnValues(card, bust=1, no_score=2), rules).value
+    decimal = solve_turn(TurnValues(card, bust=1.0, no_score=2.0), rules).value
+    assert whole == decimal

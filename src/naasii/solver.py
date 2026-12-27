@@ -267,6 +267,7 @@ def outcome_labels(rules: TurnRules = STANDARD_RULES) -> list[str]:
         ["bust", "no_score", "set", "run"]
         + [f"points_{p}" for p in points]
         + [f"ends_roll_{r}" for r in range(1, rules.max_rolls + 1)]
+        + ["white_dice_rolled"]
     )
 
 
@@ -296,6 +297,11 @@ class TurnSolution:
             raise ValueError("solve with track_outcomes=True to get outcome chances")
         row = self.roll_outcomes[1][self.rules.initial_dice][0]
         return {label: float(p) for label, p in zip(self.labels, row)}
+
+    @property
+    def expected_white_dice_rolled(self) -> float:
+        """Average number of white dice thrown in a turn, counting every re-roll."""
+        return self.outcomes["white_dice_rolled"]
 
     @property
     def expected_points(self) -> float:
@@ -518,7 +524,7 @@ def solve_turn(
                                 out_acc[k][:ncol] += spread_out[position]
                     continue
 
-                worth = np.full((n_rows, ncol), values.bust)
+                worth = np.full((n_rows, ncol), float(values.bust))
                 out = None
                 if track_outcomes:
                     out = np.empty((n_rows, ncol, n_out), dtype=np.float32)
@@ -552,6 +558,9 @@ def solve_turn(
 
         roll_value[roll] = value_acc
         if track_outcomes:
+            for k in ks:
+                # Not a chance but a running count: white dice thrown from here on.
+                out_acc[k][:, n_out - 1] += k
             roll_outcomes[roll] = {k: v.astype(np.float32) for k, v in out_acc.items()}
 
     return TurnSolution(
