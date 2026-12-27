@@ -1,7 +1,7 @@
 # Repository Guidelines
 
 ## Project Structure
-[naasii-modeling.py](/home/perkinsd/Naasii-modeling/naasii-modeling.py) is the single Marimo notebook, with narrative cells, reactive analysis, helper functions, and notebook-local tests. [README.md](/home/perkinsd/Naasii-modeling/README.md) documents workflow. Local skills live in `.agents/skills/`, and [`.claude/`](/home/perkinsd/Naasii-modeling/.claude) mirrors them for Claude.
+[naasii-modeling.py](naasii-modeling.py) is the single Marimo notebook, with narrative cells, reactive analysis, helper functions, and notebook-local tests. [README.md](README.md) documents workflow. Local skills live in `.agents/skills/`, and [`.claude/`](.claude/) mirrors them for Claude.
 
 ## Build, Test, and Development Commands
 Bootstrap a fresh checkout:
@@ -20,7 +20,7 @@ Then use the project virtualenv:
 `uv sync --frozen` creates and populates `.venv` from `uv.lock`; rerun `uv sync` after dependency changes. After bootstrap, prefer the project `.venv/bin/...` tools for local work and automated tooling to avoid repeated `uv` cache-permission failures in restricted environments. In the Codex sandbox on WSL, `marimo check` appears to hang on this notebook, so use `pytest` and `py_compile` for routine validation there and run `marimo check` outside that sandbox when needed. Use the `uv run --with marimo[recommended] marimo ... --sandbox` forms only when you specifically need Marimo's isolated sandbox and `uv` can write to its cache.
 
 ## Notebook Conventions
-Target Python 3.13+ with 4-space indentation. Use `snake_case` for functions and locals and `UPPER_CASE` for constants such as `SIDES` and `TRIAL_STEPS`. Keep reusable logic in helper cells near the bottom and pass dependencies through cell arguments. Prefer ordinary cells over `app.setup(...)`. Avoid duplicate exported names across cells, especially `fig`, `ax`, and `rng`.
+Target Python 3.14+ with 4-space indentation. Use `snake_case` for functions and locals and `UPPER_CASE` for constants such as `SIDES` and `TRIAL_STEPS`. Keep reusable logic in helper cells near the bottom and pass dependencies through cell arguments. Keep `app.setup(...)` limited to imports and shared constants, because top-level `@app.function` helpers can only see names defined there; everything else belongs in ordinary cells. Avoid duplicate exported names across cells, especially `fig`, `ax`, and `rng`.
 
 Teaching sections should be student-facing: use question-driven headings, introduce formal statistical terms in plain language before going deeper, and end larger units with a brief Naasii bridge to the next question. Narrative and UI-facing cells should usually use `hide_code=True`; show code only when it is part of the lesson.
 

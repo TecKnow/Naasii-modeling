@@ -1,17 +1,17 @@
 # /// script
-# requires-python = ">=3.13"
+# requires-python = ">=3.14"
 # dependencies = [
-#     "marimo[recommended]==0.20.4",
-#     "matplotlib==3.10.8",
-#     "numpy==2.4.3",
-#     "pytest==9.0.2",
-#     "scipy==1.17.1",
+#     "marimo[recommended]==0.26.1",
+#     "matplotlib==3.11.2",
+#     "numpy==2.5.5",
+#     "pytest==9.2.0",
+#     "scipy==1.18.1",
 # ]
 # ///
 
 import marimo
 
-__generated_with = "0.20.4"
+__generated_with = "0.26.1"
 app = marimo.App(width="medium")
 
 with app.setup(hide_code=True):
