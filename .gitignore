@@ -209,3 +209,4 @@ __marimo__/
 
 # Built GitHub Pages site
 _site/
+scripts/game_values_raw.json

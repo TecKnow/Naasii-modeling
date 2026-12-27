@@ -17,6 +17,7 @@ Usage:
     .venv/bin/python scripts/compute_game_values.py prices
     .venv/bin/python scripts/compute_game_values.py games
     .venv/bin/python scripts/compute_game_values.py cards
+    .venv/bin/python scripts/compute_game_values.py five
 """
 
 import json
@@ -42,7 +43,6 @@ from naasii.game import (  # noqa: E402
 from naasii.solver import solve_turn  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW_FILE = ROOT / "scripts" / "game_values_raw.json"
 MODULE_FILE = ROOT / "src" / "naasii" / "game_values.py"
 BOXES = [("set", face) for face in range(1, 12)] + [("run", face) for face in range(1, 12)]
 FIT_CARDS = 120
@@ -242,11 +242,14 @@ def compute_named_cards() -> list[dict]:
 
 
 def load_raw() -> dict:
-    return json.loads(RAW_FILE.read_text()) if RAW_FILE.exists() else {}
+    """Results stored so far, so that each command adds to the others."""
+    if not MODULE_FILE.exists():
+        return {}
+    text = MODULE_FILE.read_text()
+    return json.loads(text[text.index("r'''") + 4 : text.rindex("'''")])
 
 
 def save(raw: dict) -> None:
-    RAW_FILE.write_text(json.dumps(raw, indent=1, sort_keys=True))
     body = json.dumps(raw, indent=1, sort_keys=True)
     MODULE_FILE.write_text(
         '"""Whole-game results computed offline by scripts/compute_game_values.py.\n\n'
@@ -263,6 +266,31 @@ def main() -> None:
         rows = compute_named_cards()
         raw = load_raw()
         raw["named_cards"] = rows
+        save(raw)
+        return
+    if command == "five":
+        # Five players: five rounds, and each player keeps only five Set boxes and
+        # five Run boxes. Compare ways of choosing which Run boxes to keep.
+        keeps = [
+            ("Middle Run boxes 4, 5, 6, 7, 8", [4, 5, 6, 7, 8]),
+            ("Spread-out Run boxes 2, 4, 6, 8, 10", [2, 4, 6, 8, 10]),
+            ("End Run boxes 1, 2, 3, 10, 11", [1, 2, 3, 10, 11]),
+        ]
+        results = []
+        with Pool(WORKERS) as pool:
+            for label, runs in keeps:
+                keep = {"sets": [2, 4, 6, 8, 10], "runs": runs}
+                table = compute_prices(5, keep, pool, seed=77)
+                results.append(
+                    {
+                        "label": label,
+                        "keep": keep,
+                        "start_worth": table["stages"]["5"]["start_worth"],
+                        "stages": table["stages"],
+                    }
+                )
+        raw = load_raw()
+        raw["five_players"] = results
         save(raw)
         return
     with Pool(WORKERS) as pool:
