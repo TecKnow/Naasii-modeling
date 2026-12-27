@@ -40,6 +40,9 @@ CHAPTERS = [
         "markov-chains", "How does a strategy become a Markov chain?", "deep-dive"
     ),
     Chapter("whole-game", "What is a scorecard box worth over a whole game?", "main"),
+    Chapter(
+        "least-squares", "How does least squares put a price on a box?", "deep-dive"
+    ),
 ]
 
 HOME_SLUG = "index"

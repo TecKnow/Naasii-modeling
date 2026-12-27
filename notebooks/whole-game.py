@@ -167,7 +167,9 @@ def _():
        Finding the prices that match the sample as closely as possible is a
        **linear regression**. "As closely as possible" means making the squared
        differences between the model and the solved turns as small as they can be,
-       which is why it is also called **least squares**.
+       which is why it is also called **least squares**. The deep dive
+       [How does least squares put a price on a box?](least-squares.html) does one
+       of these fits step by step.
     3. **Step back one round.** With two rounds left, a turn is solved with those
        prices built in: scoring in a box now costs that box's price, and a Bust
        costs the cheapest open box. That gives the worth of each sampled scorecard

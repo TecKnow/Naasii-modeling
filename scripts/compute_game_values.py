@@ -18,6 +18,8 @@ Usage:
     .venv/bin/python scripts/compute_game_values.py games
     .venv/bin/python scripts/compute_game_values.py cards
     .venv/bin/python scripts/compute_game_values.py five
+    .venv/bin/python scripts/compute_game_values.py shorter
+    .venv/bin/python scripts/compute_game_values.py sample
 """
 
 import json
@@ -291,6 +293,49 @@ def main() -> None:
                 )
         raw = load_raw()
         raw["five_players"] = results
+        save(raw)
+        return
+    if command == "shorter":
+        # Three and four players: compare keeping middle Run boxes with keeping
+        # the boxes nearest the ends.
+        choices = [
+            (3, "Middle Run boxes 2 to 9", list(range(1, 9)), list(range(2, 10))),
+            (3, "End Run boxes 1 to 4 and 8 to 11", list(range(1, 9)), [1, 2, 3, 4, 8, 9, 10, 11]),
+            (4, "Middle Run boxes 3 to 8", list(range(1, 7)), list(range(3, 9))),
+            (4, "End Run boxes 1 to 3 and 9 to 11", list(range(1, 7)), [1, 2, 3, 9, 10, 11]),
+        ]
+        results = []
+        with Pool(WORKERS) as pool:
+            for players, label, sets, runs in choices:
+                keep = {"sets": sets, "runs": runs}
+                table = compute_prices(players, keep, pool, seed=31)
+                rounds = ROUNDS_BY_PLAYERS[players]
+                results.append(
+                    {
+                        "players": players,
+                        "rounds": rounds,
+                        "label": label,
+                        "keep": keep,
+                        "start_worth": table["stages"][str(rounds)]["start_worth"],
+                    }
+                )
+        raw = load_raw()
+        raw["shorter_games"] = results
+        save(raw)
+        return
+    if command == "sample":
+        # Keep one round's raw sample so the least-squares page can refit it live.
+        rng = np.random.default_rng(404)
+        cards = [sample_card(Scorecard.fresh(), 10, rng) for _ in range(FIT_CARDS + CHECK_CARDS)]
+        with Pool(WORKERS) as pool:
+            worths = pool.map(solve_card, [(card, None) for card in cards])
+        raw = load_raw()
+        raw["last_round_sample"] = {
+            "boxes": [f"{kind}_{box}" for kind, box in BOXES],
+            "cards": [[int(flag) for flag in card_row(card)] for card in cards],
+            "worths": [float(worth) for worth in worths],
+            "fit_cards": FIT_CARDS,
+        }
         save(raw)
         return
     with Pool(WORKERS) as pool:

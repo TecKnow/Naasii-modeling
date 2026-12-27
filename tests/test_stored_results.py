@@ -44,3 +44,17 @@ def test_five_player_comparison_is_present():
     rows = GAME_VALUES["five_players"]
     assert len(rows) == 3
     assert all(15 < row["start_worth"] < 25 for row in rows)
+
+
+def test_last_round_sample_matches_the_solver():
+    from naasii.game import Scorecard, TurnValues
+
+    sample = GAME_VALUES["last_round_sample"]
+    assert len(sample["cards"]) == len(sample["worths"]) == 160
+    assert all(sum(card) == 12 for card in sample["cards"])
+    card = sample["cards"][0]
+    scorecard = Scorecard.from_open(
+        [box for box in range(1, 12) if card[box - 1]],
+        [box for box in range(1, 12) if card[10 + box]],
+    )
+    assert solve_turn(TurnValues(scorecard)).value == pytest.approx(sample["worths"][0], abs=1e-9)
