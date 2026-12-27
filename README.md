@@ -11,29 +11,59 @@ Players attempt to form sets of at least three of the same number or runs of at 
 - The rules: https://coyoteandcrow.net/wp-content/uploads/2025/12/Naasii-Rules-3.0.pdf
 - The scoring sheet: https://coyoteandcrow.net/wp-content/uploads/2023/10/Naasii-Scorecard.pdf
 
-## Marimo notebook
-Set up the project environment (Python 3.14+, managed by [uv](https://docs.astral.sh/uv/)):
+## The notebooks
+The project is a small website of linked [Marimo](https://marimo.io) notebooks. Each page answers one question about Naasii. **Main path** pages tell the story in order; **deep dive** pages fill in the statistics behind a main-path page and are optional.
+
+| Path | What it holds |
+| --- | --- |
+| `notebooks/` | One notebook per page. `index.py` is the home page. |
+| `src/naasii/` | The shared Python package the notebooks import: dice, patterns, policies, and the site's chapter list and navigation (`site.py`). |
+| `tests/` | The pytest suite for the shared package. |
+| `scripts/build_site.py` | Builds the static site into `_site/`. |
+| `.github/workflows/pages.yml` | Runs the tests and publishes the site to GitHub Pages. |
+
+### Set up
+The project needs Python 3.14+ and [uv](https://docs.astral.sh/uv/):
 ```bash
 uv sync --frozen
 ```
+This creates `.venv` and installs the `naasii` package into it in editable mode, which is how the notebooks find the shared code. Marimo's `--sandbox` mode no longer applies, because a sandboxed notebook cannot see the local package.
 
-Edit the notebook:
+### Work on a notebook
+Edit one page:
 ```bash
-.venv/bin/marimo edit naasii-modeling.py
+.venv/bin/marimo edit notebooks/sets.py
 ```
 
-Run it in app mode:
+Run one page in app mode:
 ```bash
-.venv/bin/marimo run naasii-modeling.py
+.venv/bin/marimo run notebooks/sets.py
 ```
 
-Run the notebook-local pytest tests and Marimo's lint check:
+Links between pages only resolve on the built site, not inside `marimo edit` or `marimo run`.
+
+### Test
 ```bash
-.venv/bin/pytest naasii-modeling.py
-.venv/bin/marimo check naasii-modeling.py
+.venv/bin/pytest
+```
+```bash
+.venv/bin/marimo check notebooks/*.py
 ```
 
-The notebook also carries its own dependency list, so it can run without the project environment in Marimo's isolated sandbox:
+### Build and preview the site
 ```bash
-uv run --with marimo[recommended] marimo edit --sandbox naasii-modeling.py
+.venv/bin/python scripts/build_site.py
 ```
+```bash
+python -m http.server --directory _site
+```
+The build exports every notebook to a page that runs Python in the reader's browser, so the site needs no server. The pages download the Python runtime from the internet the first time they load.
+
+### Publish
+The workflow in `.github/workflows/pages.yml` tests and builds on every pull request, and publishes on every push to `main`. The site goes live only after the work is merged to `main` and Pages is switched on once in the repository: **Settings → Pages → Source: GitHub Actions**.
+
+### Add a page
+1. Add the chapter to `CHAPTERS` in `src/naasii/site.py`, in reading order, as `main` or `deep-dive`. A deep dive belongs to the nearest main chapter listed before it.
+2. Copy an existing notebook's header and setup block into `notebooks/<slug>.py`, and show `nav("<slug>")` in its first and last cells.
+
+The official rules and scorecard PDFs are not ours to redistribute. Link to them; never commit them.
