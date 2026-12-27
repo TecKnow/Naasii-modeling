@@ -486,6 +486,43 @@ def _(five_player_rows):
 
 @app.cell(hide_code=True)
 def _():
+    _rows = GAME_VALUES["shorter_games"]
+    _gaps = {
+        _players: max(_r["start_worth"] for _r in _rows if _r["players"] == _players)
+        - min(_r["start_worth"] for _r in _rows if _r["players"] == _players)
+        for _players in (3, 4)
+    }
+    mo.vstack(
+        [
+            mo.md(r"""
+    The same comparison for three and four players, keeping either the middle Run
+    boxes or the ones nearest the ends:
+    """),
+            mo.ui.table(
+                [
+                    {
+                        "Players": _r["players"],
+                        "Rounds": _r["rounds"],
+                        "Run boxes kept": _r["label"],
+                        "Expected total for your turns": round(_r["start_worth"], 2),
+                        "Per turn": round(_r["start_worth"] / _r["rounds"], 2),
+                    }
+                    for _r in _rows
+                ],
+                selection=None,
+            ),
+            mo.md(f"""
+    Keeping the middle is better each time, by **{_gaps[3]:.2f}** points with three
+    players and **{_gaps[4]:.2f}** with four. The shorter the game, the fewer boxes
+    you keep and the more the choice matters.
+    """),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _():
     mo.md(r"""
     ### What is still left out?
 
@@ -497,8 +534,8 @@ def _():
       take less. Modelling that means tracking both players' scores.
     - **Whole Nizi.** Nizi convert at 3 for 1 point with the remainder lost, and we
       treated each Nizi as a third of a point.
-    - **Three and four players.** Only the two-player and five-player game lengths
-      were worked through, and for five players only three ways of choosing boxes.
+    - **Every way of choosing boxes.** For three to five players only two or three
+      ways of choosing which boxes to keep were compared, not all of them.
     - **The optional Nizi abilities**, which let you spend Nizi to change dice.
     - **The price model is approximate.** It assumes a box is worth the same
       whatever else is open, which the first table shows is not quite true.

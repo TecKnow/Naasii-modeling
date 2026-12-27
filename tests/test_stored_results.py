@@ -58,3 +58,9 @@ def test_last_round_sample_matches_the_solver():
         [box for box in range(1, 12) if card[10 + box]],
     )
     assert solve_turn(TurnValues(scorecard)).value == pytest.approx(sample["worths"][0], abs=1e-9)
+
+
+def test_shorter_games_cover_three_and_four_players():
+    rows = GAME_VALUES["shorter_games"]
+    assert sorted({row["players"] for row in rows}) == [3, 4]
+    assert all(3.5 < row["start_worth"] / row["rounds"] < 4.5 for row in rows)

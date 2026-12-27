@@ -5876,6 +5876,112 @@ GAME_VALUES = json.loads(r'''{
    "value": 2.5915428888595513
   }
  ],
+ "shorter_games": [
+  {
+   "keep": {
+    "runs": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "sets": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "label": "Middle Run boxes 2 to 9",
+   "players": 3,
+   "rounds": 8,
+   "start_worth": 33.398989932523456
+  },
+  {
+   "keep": {
+    "runs": [
+     1,
+     2,
+     3,
+     4,
+     8,
+     9,
+     10,
+     11
+    ],
+    "sets": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "label": "End Run boxes 1 to 4 and 8 to 11",
+   "players": 3,
+   "rounds": 8,
+   "start_worth": 33.029441812291
+  },
+  {
+   "keep": {
+    "runs": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "sets": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "label": "Middle Run boxes 3 to 8",
+   "players": 4,
+   "rounds": 6,
+   "start_worth": 24.950671588753334
+  },
+  {
+   "keep": {
+    "runs": [
+     1,
+     2,
+     3,
+     9,
+     10,
+     11
+    ],
+    "sets": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "label": "End Run boxes 1 to 3 and 9 to 11",
+   "players": 4,
+   "rounds": 6,
+   "start_worth": 23.93326733747164
+  }
+ ],
  "two_players": {
   "keep": null,
   "players": 2,
