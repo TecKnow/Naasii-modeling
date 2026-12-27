@@ -537,15 +537,20 @@ def _():
     - **Every way of choosing boxes.** For three to five players only two or three
       ways of choosing which boxes to keep were compared, not all of them.
     - **The optional Nizi abilities**, which let you spend Nizi to change dice.
+      The next chapter takes those on.
     - **The price model is approximate.** It assumes a box is worth the same
       whatever else is open, which the first table shows is not quite true.
 
     ### Naasii bridge
 
-    We started by asking whether a twelve-sided die is fair and have ended with an
-    exact map of how to play a turn and a price for every box on the scorecard. The
+    We started by asking whether a twelve-sided die is fair and now have an exact
+    map of how to play a turn and a price for every box on the scorecard. The
     short version: build runs, treasure your 12s, keep rolling longer than feels
     comfortable, and when you must give up a box, give up one near the edge.
+
+    All of that treats Nizi as points you collect. The optional rules let you
+    spend them instead, which is the last question: are the abilities worth
+    buying?
     """)
     return
 

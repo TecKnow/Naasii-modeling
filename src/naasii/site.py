@@ -43,6 +43,7 @@ CHAPTERS = [
     Chapter(
         "least-squares", "How does least squares put a price on a box?", "deep-dive"
     ),
+    Chapter("nizi-abilities", "Are the optional Nizi abilities worth buying?", "main"),
 ]
 
 HOME_SLUG = "index"
