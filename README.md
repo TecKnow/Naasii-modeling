@@ -21,7 +21,7 @@ The project is a small website of linked [Marimo](https://marimo.io) notebooks. 
 | `tests/` | The pytest suite for the shared package. |
 | `scripts/build_site.py` | Builds the static site into `_site/`. |
 | `scripts/compute_strategy_data.py` | Recomputes the slower strategy summaries (about two minutes). |
-| `scripts/compute_game_values.py` | Recomputes the whole-game box prices and simulated games (about an hour on four cores). |
+| `scripts/compute_game_values.py` | Recomputes the whole-game box prices and simulated games (about two hours on four cores for every command). |
 | `.github/workflows/pages.yml` | Runs the tests and publishes the site to GitHub Pages. |
 
 ### Set up
@@ -75,6 +75,16 @@ Two chapters show results that are too slow to compute while a page loads, so th
 ```bash
 .venv/bin/python scripts/compute_game_values.py cards
 ```
+```bash
+.venv/bin/python scripts/compute_game_values.py five
+```
+```bash
+.venv/bin/python scripts/compute_game_values.py shorter
+```
+```bash
+.venv/bin/python scripts/compute_game_values.py sample
+```
+Each command adds its results to `src/naasii/game_values.py` and leaves the others in place. Run `prices` first, because `games` uses its output.
 
 ### Publish
 The workflow in `.github/workflows/pages.yml` tests and builds on every pull request, and publishes on every push to `main`. The site goes live only after the work is merged to `main` and Pages is switched on once in the repository: **Settings → Pages → Source: GitHub Actions**.
